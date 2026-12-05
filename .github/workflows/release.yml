@@ -139,11 +139,20 @@ jobs:
           EOF
           sed -i "s|__TAG__|$GITHUB_REF_NAME|g; s|__VER__|${GITHUB_REF_NAME#v}|g" notes.md
 
-      - name: Create release
+      - name: Create or update release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$GITHUB_REF_NAME" artifacts/* \
-            --title "calculatorcli $GITHUB_REF_NAME" \
-            --notes-file notes.md \
-            --verify-tag
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # Tags pushed through the GitHub UI may already have an empty
+            # release; reuse it instead of failing on a duplicate tag.
+            gh release upload "$GITHUB_REF_NAME" artifacts/* --clobber
+            gh release edit "$GITHUB_REF_NAME" \
+              --title "calculatorcli $GITHUB_REF_NAME" \
+              --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" artifacts/* \
+              --title "calculatorcli $GITHUB_REF_NAME" \
+              --notes-file notes.md \
+              --verify-tag
+          fi
