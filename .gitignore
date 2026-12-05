@@ -1,0 +1,7 @@
+/target/
+/.cargo-home/
+/.workbuddy-ai/
+.DS_Store
+**/.DS_Store
+*.ppm
+*.log
